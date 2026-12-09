@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>먼 미래에 우리가 보는 별자리의 모양은 어떻게 달라질까? | 충북사대부고 지구과학</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="먼 미래에 우리가 보는 별자리의 모양은 어떻게 달라질까? | 충북사대부고 지구과학">
+<meta property="og:description" content="시선 속도와 접선 속도로 별의 공간 속도를 구하고, 별자리의 3차원 모습과 먼 미래 천구 위 모습을 비교하는 탐구 시뮬레이션">
+<meta property="og:image" content="https://hohoearth.github.io/hohoearth/assets/inquiry/constellation/constellation_thumb.jpg">
+<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="hohoearth.css?v=1">
+</head>
+<body>
+<!-- 상단 바 (HoHo earth 탐구활동지 양식) -->
+<div class="topnav">
+  <div class="tn-wrap">
+    <div class="l">
+      <a class="nbtn" href="../../index.html#showcase">‹ 탐구 활동으로</a>
+      <span class="hchip">행성우주과학 · 별의 공간 운동</span>
+    </div>
+    <div class="r">
+      <button type="button" class="nbtn" id="wsSave">💾 임시 저장</button>
+      <button type="button" class="nbtn" id="wsReset" title="학번·이름·답변 지우기">↺ 초기화</button>
+      <button type="button" class="nbtn red" id="wsPrint">🖨 결과 학습지 인쇄 / PDF</button>
+    </div>
+  </div>
+</div>
+<!-- 원래 화면 전환 버튼: 이 페이지는 밝은 화면으로 고정 (시뮬레이션 코드가 찾는 버튼이라 숨겨서 둠) -->
+<button id="themeBtn" type="button" hidden></button>
+<div class="wrap">
+
+  <section class="card titlecard">
+    <div class="tc-head">
+      <div>
+        <span class="tc-tag">고등학교 과학과 탐구활동지</span><span class="tc-lab">Stellar Motion Lab</span>
+        <h1>먼 미래에 우리가 보는 별자리의 모양은 어떻게 달라질까?</h1>
+        <p class="tc-sub">시선 속도와 접선 속도로 별의 공간 속도를 구하고, 별자리의 실제 3차원 모습과 현재·미래의 천구 위 모습을 비교해 봅시다.</p>
+      </div>
+      <div class="student">
+        <label>학번: <input id="wsId" placeholder="예: 30101"></label>
+        <label>이름: <input id="wsName" placeholder="예: 홍길동"></label>
+        <label>일시: <input id="wsDate" style="width:112px;font-weight:500"></label>
+      </div>
+    </div>
+    <div class="intro-grid">
+      <div>
+        <span class="tag">탐구 목표</span>
+        <ol>
+          <li>별빛 스펙트럼의 <b>도플러 효과</b>로 별의 <b>시선 속도</b>를 구한다.</li>
+          <li><b>연주 시차</b>와 <b>고유 운동</b>으로 <b>접선 속도</b>를 구하고, 시선 속도와 합쳐 <b>공간 속도</b>를 구한다.</li>
+          <li>별자리를 이루는 별들의 <b>실제 3차원 배치</b>를 확인한다.</li>
+          <li>별의 공간 운동에 따라 <b>먼 미래(과거)의 천구</b>에서 별자리 모양이 어떻게 달라지는지 예측한다.</li>
+        </ol>
+        <div class="std">
+          <b>교육과정 연계</b> · 2022 개정 교육과정 「행성우주과학」 — 별의 시선 속도와 접선 속도를 이용해 공간 속도를 구하고,
+          별의 공간 운동으로 별자리의 모양이 변함을 추론하는 탐구 활동입니다.
+        </div>
+      </div>
+      <div class="formula-box">
+        <span class="tag">이번 탐구에 쓰는 식</span>
+        <div class="row"><span>시선 속도 (도플러 효과)</span><span class="f">v<sub>r</sub> = c · Δλ / λ<sub>0</sub></span></div>
+        <div class="row"><span>거리 (연주 시차)</span><span class="f">d(pc) = 1 / p(″)</span></div>
+        <div class="row"><span>접선 속도 (고유 운동)</span><span class="f">v<sub>t</sub> = 4.74 · μ · d</span></div>
+        <div class="row"><span>공간 속도</span><span class="f">v = √(v<sub>r</sub>² + v<sub>t</sub>²)</span></div>
+        <div class="row"><span>단위</span><span style="font-size:13px">μ: ″/년, d: pc, 속도: km/s, c = 3.0×10⁵ km/s</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chooser-card">
+    <div class="chooser-head"><b>탐구할 별자리</b><span>계절마다 저녁 하늘에서 잘 보이는 대표 별자리입니다. 여러 계절의 별자리를 바꿔 가며 변화 정도를 비교해 보세요.</span></div>
+    <div class="chooser" id="chooser"></div>
+  </section>
+
+  <nav class="steps" id="steps">
+    <button data-step="0" class="on"><span class="n">탐구 1</span><span class="t">시선 속도 측정</span></button>
+    <button data-step="1"><span class="n">탐구 2</span><span class="t">접선·공간 속도 계산</span></button>
+    <button data-step="2"><span class="n">탐구 3</span><span class="t">별자리의 3D 모양</span></button>
+    <button data-step="3"><span class="n">탐구 4</span><span class="t">현재와 미래의 천구</span></button>
+    <button data-step="4"><span class="n">정리</span><span class="t">결론 및 생각해 보기</span></button>
+  </nav>
+
+  <!-- 탐구 1 -->
+  <section class="panel on" data-panel="0">
+    <div class="card">
+      <div class="split">
+        <div>
+          <span class="tag">탐구 1</span>
+          <h2>스펙트럼의 흡수선으로 시선 속도 구하기</h2>
+          <p class="lead">별을 고르고, 아래 확대 그림에서 <b>노란 측정 커서</b>를 끌어 관측된 Hα 흡수선의 한가운데에 맞추세요. 그다음 파장 변화량 Δλ와 시선 속도 v<sub>r</sub>를 구합니다.</p>
+          <div class="starlist" id="list1"></div>
+          <canvas id="specCanvas"></canvas>
+          <div class="toolbar">
+            <span class="fine">커서 미세 조정</span>
+            <button class="btn small" data-nudge="-0.001">◀ 0.001 nm</button>
+            <button class="btn small" data-nudge="0.001">0.001 nm ▶</button>
+            <span class="sep"></span>
+            <span class="fine">측정값 <b id="cursorRead" style="color:var(--text)">—</b></span>
+          </div>
+          <div class="calc">
+            <div class="field"><div class="lab">정지 상태 파장 <span class="f">λ<sub>0</sub></span></div><div class="val">656.280 <span class="unit">nm</span></div></div>
+            <div class="field"><div class="lab">파장 변화량 <span class="f">Δλ = λ − λ<sub>0</sub></span></div><input id="inDl" type="number" step="0.001" placeholder="예: -0.020"><span class="unit">nm</span></div>
+            <div class="field"><div class="lab">시선 속도 <span class="f">v<sub>r</sub> = c·Δλ/λ<sub>0</sub></span></div><input id="inVr" type="number" step="0.1" placeholder="예: -9.1"><span class="unit">km/s (+ 멀어짐, − 다가옴)</span></div>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="chkVr">확인하기</button>
+            <button class="btn" data-hint="hint1">힌트 보기</button>
+          </div>
+          <div class="hint" id="hint1">
+            ① 커서를 관측 흡수선(아래 띠의 검은 선) 한가운데에 놓고 측정값을 읽습니다.<br>
+            ② Δλ = (측정값) − 656.280 nm. 짧은 파장 쪽(왼쪽)으로 이동했으면 Δλ는 음수입니다.<br>
+            ③ v<sub>r</sub> = 3.0×10⁵ km/s × Δλ ÷ 656.280. 예) Δλ = −0.020 nm → v<sub>r</sub> ≈ −9.1 km/s
+          </div>
+          <div class="fb" id="fbVr"></div>
+        </div>
+        <aside class="notes">
+          <div class="note"><b class="h">도플러 효과</b>
+            별이 우리에게서 멀어지면 별빛의 파장이 길어지고(<b style="color:var(--red)">적색 편이</b>), 다가오면 짧아집니다(<b style="color:var(--blue)">청색 편이</b>). 파장 변화량은 시선 방향 속도에 비례하므로 <span class="f" style="font-size:15px">v<sub>r</sub> = c·Δλ/λ<sub>0</sub></span>로 시선 속도를 구합니다.
+          </div>
+          <div class="note tip"><b class="h">관찰 포인트</b>
+            위쪽 전체 스펙트럼에서는 두 띠의 흡수선이 거의 같은 위치에 있습니다. 별의 속도(수십 km/s)는 빛의 속도(30만 km/s)에 비해 매우 작아서 편이가 아주 작기 때문입니다. 그래서 천문학자는 고분해능 분광기로 확대해서 측정합니다.
+          </div>
+          <div class="note"><b class="h">심화해서 알아보기</b>
+            시선 속도는 거리와 관계없이 스펙트럼만으로 측정할 수 있어서, 아주 먼 별이나 은하의 운동을 알아내는 데에도 쓰입니다. 반면 시선 방향 운동만으로는 별의 천구상 위치가 변하지 않습니다.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 탐구 2 -->
+  <section class="panel" data-panel="1">
+    <div class="card">
+      <div class="split">
+        <div>
+          <span class="tag">탐구 2</span>
+          <h2>접선 속도와 공간 속도 구하기</h2>
+          <p class="lead">연주 시차로 거리를, 고유 운동과 거리로 접선 속도를 구한 뒤, <b>탐구 1에서 직접 구한 시선 속도</b>와 합쳐 공간 속도를 구합니다. 탐구 1에서 측정하지 않은 별은 공간 속도(④)를 계산할 수 없으니 먼저 탐구 1을 해 보세요.</p>
+          <div class="starlist" id="list2"></div>
+          <div class="calc" id="given2"></div>
+          <div class="calc">
+            <div class="field"><div class="lab">① 거리 <span class="f">d = 1/p</span></div><input id="inD" type="number" step="0.01"><span class="unit">pc</span></div>
+            <div class="field"><div class="lab">② 고유 운동 <span class="f">μ = √(μ<sub>α</sub>² + μ<sub>δ</sub>²)</span></div><input id="inMu" type="number" step="0.0001"><span class="unit">″/년</span></div>
+            <div class="field"><div class="lab">③ 접선 속도 <span class="f">v<sub>t</sub> = 4.74μd</span></div><input id="inVt" type="number" step="0.1"><span class="unit">km/s</span></div>
+            <div class="field"><div class="lab">④ 공간 속도 <span class="f">v = √(v<sub>r</sub>² + v<sub>t</sub>²)</span></div><input id="inV" type="number" step="0.1"><span class="unit">km/s</span></div>
+          </div>
+          <div class="toolbar">
+            <button class="btn primary" id="chkVt">확인하기</button>
+            <button class="btn" data-hint="hint2">힌트 보기</button>
+          </div>
+          <div class="hint" id="hint2">
+            ① 연주 시차 p가 0.04″이면 d = 1 ÷ 0.04 = 25 pc (1 pc ≈ 3.26 광년)<br>
+            ② μ<sub>α</sub>, μ<sub>δ</sub>는 천구상에서 서로 수직인 두 방향의 고유 운동이므로 피타고라스 정리로 합칩니다.<br>
+            ③ v<sub>t</sub> = 4.74 × μ(″/년) × d(pc) → km/s<br>
+            ④ 시선 속도와 접선 속도는 서로 수직이므로 v = √(v<sub>r</sub>² + v<sub>t</sub>²) — v<sub>r</sub>는 탐구 1에서 내가 구한 값을 씁니다.
+          </div>
+          <div class="fb" id="fbVt"></div>
+          <h3>시선 속도 · 접선 속도 · 공간 속도의 관계</h3>
+          <canvas id="vecCanvas"></canvas>
+        </div>
+        <aside class="notes">
+          <div class="note"><b class="h">고유 운동과 접선 속도</b>
+            고유 운동(μ)은 별이 1년 동안 천구상에서 움직인 각도입니다. 같은 접선 속도라도 <b>가까운 별일수록 고유 운동이 크게</b> 나타나므로, 실제 속도인 접선 속도를 구하려면 거리를 함께 알아야 합니다.
+          </div>
+          <div class="note"><b class="h">심화해서 알아보기 · 4.74는 어디서 왔을까?</b>
+            거리 1 pc에서 1년에 1″ 움직이는 별은 1년에 1 AU를 이동합니다. 1 AU/년 = 1.496×10⁸ km ÷ 3.156×10⁷ s ≈ 4.74 km/s 이므로 v<sub>t</sub> = 4.74μd가 됩니다.
+          </div>
+          <div class="note tip"><b class="h">함께 생각하기</b>
+            공간 속도가 큰 별이 반드시 천구상에서 빨리 움직일까요? 표의 공간 속도와 고유 운동을 비교해 보세요.
+          </div>
+        </aside>
+      </div>
+      <h3>별자리를 이루는 별들의 자료 정리</h3>
+      <div class="tablewrap"><table class="data" id="sumTable"></table></div>
+      <div class="toolbar">
+        <button class="btn" id="revealAll">모든 별의 계산 결과 채우기</button>
+        <span class="fine">직접 계산한 값은 <span class="calcd">보라색</span>으로 표시됩니다.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 탐구 3 -->
+  <section class="panel" data-panel="2">
+    <div class="card">
+      <div class="split">
+        <div>
+          <span class="tag">탐구 3</span>
+          <h2>별자리의 실제 3차원 모양</h2>
+          <p class="lead">처음 화면은 <b>지구(태양)에서 바라본 모습</b>입니다. 그림을 <b>드래그해서 돌려</b> 보거나 ‘옆에서 보기’를 눌러, 별들이 실제로 얼마나 떨어져 있는지 확인하세요. (휠: 확대·축소)</p>
+          <div class="toolbar">
+            <button class="btn" data-view="earth">🌍 지구에서 보기</button>
+            <button class="btn" data-view="side">↔ 옆에서 보기</button>
+            <button class="btn" data-view="top">⤓ 위에서 보기</button>
+            <span class="sep"></span>
+            <label class="tg"><input type="checkbox" id="o3sight" checked> 시선(태양→별)</label>
+            <label class="tg"><input type="checkbox" id="o3vel" checked> 공간 속도 화살표</label>
+            <label class="tg"><input type="checkbox" id="o3comp"> 시선·접선 성분</label>
+            <label class="tg"><input type="checkbox" id="o3lab" checked> 이름·거리</label>
+            <select id="o3years" title="화살표 길이 기준">
+              <option value="50000">화살표 = 5만 년 이동</option>
+              <option value="100000" selected>화살표 = 10만 년 이동</option>
+              <option value="200000">화살표 = 20만 년 이동</option>
+              <option value="500000">화살표 = 50만 년 이동</option>
+            </select>
+          </div>
+          <canvas id="c3d"></canvas>
+          <p class="cap">● 노란 점: 태양(지구) · 점선: 태양에서 별까지의 시선 · <span style="color:#ffd43b">노란 화살표</span>: 공간 속도 · <span style="color:#ff6b6b">빨강</span>/<span style="color:#4dabf7">파랑</span>: 시선 속도 성분(멀어짐/다가옴) · <span style="color:#51cf66">초록</span>: 접선 속도 성분</p>
+          <h3>지구로부터의 거리 비교</h3>
+          <div class="bars" id="distBars"></div>
+          <div class="q">❓ 지구에서 볼 때 서로 가까이 있는 것처럼 보이는 별들이 실제로도 가까이 모여 있나요? 가장 가까운 별과 가장 먼 별은 무엇인가요?</div>
+        </div>
+        <aside class="notes">
+          <div class="note"><b class="h">천구와 실제 공간</b>
+            천구에서는 모든 별이 같은 거리에 붙어 있는 것처럼 보이지만, 실제로는 지구로부터의 거리가 제각각입니다. 별자리는 <b>지구에서 바라본 방향이 비슷한 별들을 이어 놓은 것</b>입니다.
+          </div>
+          <div class="note tip"><b class="h">관찰 포인트</b>
+            ‘시선·접선 성분’을 켜고 ‘지구에서 보기’로 돌아가 보세요. 시선 방향 성분(빨강·파랑)은 거의 점처럼 보이고, 접선 성분(초록)만 천구 위의 움직임으로 보입니다.
+          </div>
+          <div class="note"><b class="h">심화해서 알아보기</b>
+            이 시뮬레이션은 태양에 대한 별의 상대 속도가 일정하다고 보고 직선 운동으로 계산합니다. 실제로는 태양과 별 모두 우리은하 중심을 공전하므로, 수백만 년 이상 먼 미래에는 이 근사가 맞지 않습니다.
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 탐구 4 -->
+  <section class="panel" data-panel="3">
+    <div class="card">
+      <span class="tag">탐구 4</span>
+      <h2>현재와 먼 미래의 천구 위 별자리 모습</h2>
+      <p class="lead">시간 막대를 움직이거나 ▶을 눌러 보세요. 각 별이 <b>공간 속도</b>로 움직인 뒤의 위치를 지구에서 바라본 모습(왼쪽)과 3차원 공간(오른쪽)에 함께 나타냅니다.</p>
+      <div class="timebar">
+        <button class="btn primary" id="playBtn">▶ 재생</button>
+        <input type="range" id="tSlider" min="-200000" max="200000" step="1000" value="0">
+        <div class="tlabel" id="tLabel">현재</div>
+      </div>
+      <div class="toolbar">
+        <div class="presets">
+          <button class="btn small" data-t="-100000">10만 년 전</button>
+          <button class="btn small" data-t="0">현재</button>
+          <button class="btn small" data-t="50000">5만 년 후</button>
+          <button class="btn small" data-t="100000">10만 년 후</button>
+          <button class="btn small" data-t="200000">20만 년 후</button>
+        </div>
+        <span class="sep"></span>
+        <label class="tg"><input type="checkbox" id="o4ghost" checked> 현재 모습 겹쳐 보기</label>
+        <label class="tg"><input type="checkbox" id="o4trail" checked> 이동 경로</label>
+        <label class="tg"><input type="checkbox" id="o4lab" checked> 별 이름</label>
+      </div>
+      <div class="two">
+        <div>
+          <canvas id="skyCanvas"></canvas>
+          <p class="cap">지구에서 본 천구 (북쪽 ↑, 동쪽 ←). 회색 격자: 적경·적위선. 흐린 점선: 현재 모습.</p>
+        </div>
+        <div>
+          <canvas id="c3dMini"></canvas>
+          <p class="cap">같은 시각의 3차원 배치 (드래그로 회전). 빈 원: 현재 위치.</p>
+        </div>
+      </div>
+      <h3>선택한 시각의 별 자료</h3>
+      <div class="tablewrap"><table class="data" id="tTable"></table></div>
+      <div class="q" id="q4"></div>
+      <div class="note" style="margin-top:12px"><b class="h">심화해서 알아보기 · 밝기도 변한다</b>
+        별이 지구에 다가오면(시선 속도 −) 거리가 줄어 겉보기 등급이 작아지고(더 밝아지고), 멀어지면 어두워집니다. 표의 겉보기 등급은 <span class="f" style="font-size:15px">m − M = 5 log d − 5</span> 관계로 거리 변화만 반영해 계산했습니다.
+      </div>
+    </div>
+  </section>
+
+  <!-- 정리 -->
+  <section class="panel" data-panel="4">
+    <div class="card">
+      <span class="tag">정리</span>
+      <h2>결론 및 생각해 보기</h2>
+      <p class="lead">탐구 1~4의 결과를 바탕으로 답해 보세요. 다른 별자리로 바꾸어 비교하면 더 분명하게 알 수 있습니다.</p>
+      <div id="qaList"></div>
+      <div class="toolbar">
+        <button class="btn" id="teacherBtn">교사용 해설 보기</button>
+      </div>
+      <div class="teacher note" id="teacherNote"></div>
+    </div>
+  </section>
+
+  <section class="finish">
+    <div>
+      <h3>탐구를 모두 마치셨나요?</h3>
+      <p>탐구 1~4를 진행하고 정리의 질문에 답을 적은 뒤 <b>[결과 학습지 인쇄 / PDF]</b>를 누르세요.<br>내가 측정·계산한 값(시선 속도·거리·고유 운동·접선 속도·공간 속도), 그림, 답변이 A4 학습지로 정리되어 인쇄(또는 PDF 저장)됩니다.</p>
+    </div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" class="nbtn dark" id="wsSave2">💾 임시 저장</button>
+      <button type="button" class="nbtn red" id="wsPrint2">🖨 결과 학습지 인쇄 / PDF</button>
+    </div>
+  </section>
+
+  <p class="foot">충북대학교사범대학부설고등학교 지구과학 · 별 자료: Hipparcos 위성 관측 자료(2007 재처리)와 SIMBAD 공개 자료를 바탕으로 한 근삿값입니다. 베텔게우스·데네브의 거리는 최근 연구값을 사용했습니다. 세차 운동과 우리은하 회전은 고려하지 않았습니다.</p>
+</div>
+
+<!-- 인쇄용 결과 학습지: [결과 학습지 인쇄 / PDF]를 누르면 지금까지의 결과로 채워집니다 -->
+<div id="report"></div>
+
+<script src="data.js?v=2"></script>
+<script src="sim.js?v=4"></script>
+<script src="report.js?v=1"></script>
+</body>
+</html>
